@@ -16,15 +16,17 @@
 //   }
 // });
 // END: Update hyrax4 // comment out
+let browseEverythingInitialized = false;
 function showBrowseEverythingFiles() {
   // We need to check this because https://github.com/samvera/browse-everything/issues/169
-  if ($('#browse-btn').length > 0) {
-    $('#browse-btn').browseEverything()
-        .done(function(data) {
-          var evt = { isDefaultPrevented: function() { return false; } };
-          var files = $.map(data, function(d) { return { name: d.file_name, size: d.file_size, id: d.url } });
-          $.blueimp.fileupload.prototype.options.done.call($('#fileupload').fileupload(), evt, { result: { files: files }});
-        })
+  if ($('#browse-btn').length > 0 && browseEverythingInitialized === false) {
+      $('#browse-btn').browseEverything()
+          .done(function(data) {
+              var evt = { isDefaultPrevented: function() { return false; } };
+              var files = $.map(data, function(d) { return { name: d.file_name, size: d.file_size, id: d.url } });
+              $.blueimp.fileupload.prototype.options.done.call($('#fileupload').fileupload(), evt, { result: { files: files }});
+          })
+     browseEverythingInitialized = true;
   }
 }
 $(document).on('click', '#browse-btn', showBrowseEverythingFiles);

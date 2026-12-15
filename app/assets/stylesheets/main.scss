@@ -1670,3 +1670,13 @@ td.name > h2 {
 .page-item .page-link {
   color: #126DC1;
 }
+
+#browse-everything {
+  top: 0;
+
+  .ev-providers {
+    select {
+      min-width: 20ch;
+    }
+  }
+}
