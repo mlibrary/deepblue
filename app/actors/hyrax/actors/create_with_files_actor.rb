@@ -30,7 +30,9 @@ module Hyrax
       # @param [Hyrax::Actors::Environment] env
       # @return [Boolean] true if update was successful
       def update(env)
-        uploaded_file_ids = filter_file_ids(env.attributes.delete(:uploaded_files))
+        uploaded_file_ids = filter_file_ids(env.attributes.delete(:uploaded_files)).map do |id|
+          file_uri?(id) ? create_uploaded_file_from_uri(id, env.user).id : id
+        end
         files             = uploaded_files(uploaded_file_ids)
         # get a current copy of attributes, to protect against future mutations
         attributes        = env.attributes.clone
@@ -71,6 +73,26 @@ module Hyrax
       def uploaded_files(uploaded_file_ids)
         return [] if uploaded_file_ids.empty?
         UploadedFile.find(uploaded_file_ids)
+      end
+
+      private
+
+      def resolve_file_uri(uri_string)
+        uri = URI.parse(uri_string)
+        raise ArgumentError, "Expected a file:// URI, got #{uri.scheme}" unless uri.scheme == 'file'
+
+        # CGI.unescape converts "%20" back to spaces, etc.
+        CGI.unescape(uri.path)
+      end
+
+      def file_uri?(value)
+        value.is_a?(String) && value.start_with?("file://")
+      end
+
+      def create_uploaded_file_from_uri(uri, user)
+        File.open(resolve_file_uri(uri)) do |file|
+          UploadedFile.create!(file: file, user: user)
+        end
       end
     end
   end
